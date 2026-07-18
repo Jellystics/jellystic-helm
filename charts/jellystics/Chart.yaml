@@ -1,15 +1,23 @@
 apiVersion: v2
+type: application
 name: jellystics
 description: Jellyfin statistics tracker
-type: application
 version: 0.1.0
 appVersion: "v1.0.0"
+home: https://github.com/Jellystics/Jellystics
+icon: https://raw.githubusercontent.com/Jellystics/Jellystics/main/frontend/public/logo.svg
 keywords:
   - jellyfin
+  - media-server
+  - stats
   - statistics
-  - media
-home: https://github.com/Jellystics/Jellystics
 sources:
   - https://github.com/Jellystics/Jellystics
+  - https://github.com/Jellystics/jellystic-helm
 maintainers:
   - name: Jellystics
+    url: https://github.com/Jellystics
+annotations:
+  artifacthub.io/changes: |-
+    - kind: added
+      description: Initial release

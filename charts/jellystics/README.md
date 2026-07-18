@@ -17,6 +17,18 @@ Jellyfin statistics tracker.
 * <https://github.com/Jellystics/Jellystics>
 * <https://github.com/Jellystics/jellystic-helm>
 
+## Install
+
+```bash
+helm repo add jellystics https://jellystics.github.io/jellystic-helm
+helm repo update
+helm install jellystics jellystics/jellystics \
+  --namespace jellystics \
+  --create-namespace \
+  --set jellystics.jwtSecret="$(openssl rand -hex 32)" \
+  --set postgresql.password="$(openssl rand -hex 16)"
+```
+
 ## Values
 
 | Key | Type | Default | Description |
