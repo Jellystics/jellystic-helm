@@ -2,7 +2,7 @@ apiVersion: v2
 type: application
 name: jellystics
 description: Jellyfin statistics tracker
-version: 0.1.0
+version: 0.1.1
 appVersion: "v1.0.0"
 home: https://github.com/Jellystics/Jellystics
 icon: https://raw.githubusercontent.com/Jellystics/Jellystics/main/frontend/public/logo.svg
