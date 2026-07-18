@@ -1,6 +1,33 @@
 apiVersion: v1
 entries:
   jellystics:
+  - annotations:
+      artifacthub.io/changes: |-
+        - kind: added
+          description: Initial release
+    apiVersion: v2
+    appVersion: v1.0.0
+    created: "2026-07-18T20:32:52.986948221Z"
+    description: Jellyfin statistics tracker
+    digest: da3cafca548c0c813de795e6eea5a14490f935621d71145d078a295c3f4314b0
+    home: https://github.com/Jellystics/Jellystics
+    icon: https://raw.githubusercontent.com/Jellystics/Jellystics/main/frontend/public/logo.svg
+    keywords:
+    - jellyfin
+    - media-server
+    - stats
+    - statistics
+    maintainers:
+    - name: Jellystics
+      url: https://github.com/Jellystics
+    name: jellystics
+    sources:
+    - https://github.com/Jellystics/Jellystics
+    - https://github.com/Jellystics/jellystic-helm
+    type: application
+    urls:
+    - https://github.com/Jellystics/jellystic-helm/releases/download/jellystics-0.1.1/jellystics-0.1.1.tgz
+    version: 0.1.1
   - apiVersion: v2
     appVersion: v1.0.0
     created: "2026-07-18T20:00:19.142203981Z"
@@ -20,4 +47,4 @@ entries:
     urls:
     - https://github.com/Jellystics/jellystic-helm/releases/download/jellystics-0.1.0/jellystics-0.1.0.tgz
     version: 0.1.0
-generated: "2026-07-18T20:00:19.142337083Z"
+generated: "2026-07-18T20:32:52.986956924Z"
