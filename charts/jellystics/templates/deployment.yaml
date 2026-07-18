@@ -72,7 +72,10 @@ spec:
             - name: POSTGRES_USER
               value: {{ include "jellystics.dbUser" . }}
             - name: POSTGRES_PASSWORD
-              value: {{ include "jellystics.dbPassword" . }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "jellystics.postgresSecretName" . }}
+                  key: POSTGRES_PASSWORD
             - name: POSTGRES_IP
               value: {{ include "jellystics.dbHost" . }}
             - name: POSTGRES_PORT

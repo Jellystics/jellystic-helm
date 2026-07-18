@@ -93,13 +93,13 @@ PostgreSQL username.
 {{- end }}
 
 {{/*
-PostgreSQL password.
+Name of the secret holding PostgreSQL credentials.
 */}}
-{{- define "jellystics.dbPassword" -}}
-{{- if .Values.postgresql.enabled -}}
-{{- required "postgresql.password is required" .Values.postgresql.password }}
+{{- define "jellystics.postgresSecretName" -}}
+{{- if .Values.postgresql.existingSecret -}}
+{{- .Values.postgresql.existingSecret }}
 {{- else -}}
-{{- required "externalDatabase.password is required when postgresql.enabled=false" .Values.externalDatabase.password }}
+{{- printf "%s-postgresql" (include "jellystics.fullname" .) }}
 {{- end }}
 {{- end }}
 
