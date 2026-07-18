@@ -1,0 +1,23 @@
+apiVersion: v1
+entries:
+  jellystics:
+  - apiVersion: v2
+    appVersion: v1.0.0
+    created: "2026-07-18T20:00:19.142203981Z"
+    description: Jellyfin statistics tracker
+    digest: 8a0658944dd21ef4bfcf88a893422e840ca56b9b2152e77649a9d5c14732bcff
+    home: https://github.com/Jellystics/Jellystics
+    keywords:
+    - jellyfin
+    - statistics
+    - media
+    maintainers:
+    - name: Jellystics
+    name: jellystics
+    sources:
+    - https://github.com/Jellystics/Jellystics
+    type: application
+    urls:
+    - https://github.com/Jellystics/jellystic-helm/releases/download/jellystics-0.1.0/jellystics-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-07-18T20:00:19.142337083Z"
