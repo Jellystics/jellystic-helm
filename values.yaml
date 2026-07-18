@@ -1,0 +1,145 @@
+## Jellystics Helm Chart values
+
+image:
+  repository: ghcr.io/jellystics/jellystics
+  pullPolicy: IfNotPresent
+  # Overrides the image tag. Defaults to Chart.AppVersion.
+  tag: ""
+
+replicaCount: 1
+revisionHistoryLimit: 3
+
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets: []
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+deploymentAnnotations: {}
+deploymentStrategy:
+  type: RollingUpdate
+
+## Jellystics application config
+jellystics:
+  # Timezone (e.g. Europe/Paris). Required for correct hour-of-day stats.
+  timezone: UTC
+
+  # JWT secret for session tokens. Long random string — required.
+  # Set here OR reference an existing Secret via existingSecret.
+  jwtSecret: ""
+
+  # If set, the key is auto-seeded in app_config at startup.
+  # Required when disableDashboard is true.
+  metricsApiKey: ""
+
+  # Set to true to disable the frontend (API + /metrics only).
+  disableDashboard: false
+
+  # Reference an existing Secret instead of creating one.
+  # The Secret must contain: JWT_SECRET (required), METRICS_API_KEY (optional).
+  existingSecret: ""
+
+## PostgreSQL — official postgres:18.1 image, deployed in the same namespace.
+## Set enabled=false to use an external database instead.
+postgresql:
+  enabled: true
+  image: postgres:18.1
+  username: jellystics
+  password: ""    # Required when postgresql.enabled=true
+  database: jellystics
+  storage:
+    size: 10Gi
+    storageClass: ""
+
+## External database — used when postgresql.enabled=false.
+## Point to an existing PostgreSQL instance (managed cloud, CNPG, etc.)
+externalDatabase:
+  host: ""
+  port: 5432
+  username: jellystics
+  password: ""
+  database: jellystics
+
+## Persistent volume for Jellystics backups (/app/data)
+backupStorage:
+  size: 2Gi
+  storageClass: ""
+  accessMode: ReadWriteOnce
+
+service:
+  type: ClusterIP
+  port: 3000
+
+## Classic Ingress (networking.k8s.io/v1)
+## Prefer httpRoute below for clusters with Gateway API support.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: jellystics.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: jellystics-tls
+  #    hosts:
+  #      - jellystics.example.com
+
+## Gateway API — HTTPRoute (gateway.networking.k8s.io/v1)
+## Requires a Gateway API-compatible controller (Cilium, Envoy Gateway, Traefik v3, etc.)
+## WebSocket is natively supported — no annotations needed.
+httpRoute:
+  enabled: false
+  annotations: {}
+  # Gateway resources to attach to.
+  parentRefs: []
+    # - name: my-gateway
+    #   namespace: gateway-system
+    #   sectionName: https
+  hostnames: []
+    # - jellystics.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+## Prometheus ServiceMonitor (requires Prometheus Operator)
+serviceMonitor:
+  enabled: false
+  namespace: ""
+  interval: 60s
+  # Must match the label selector of your Prometheus instance.
+  labels: {}
+    # release: kube-prometheus-stack
+  # Bearer token secret for /metrics authentication.
+  # The Secret must contain a key named "token".
+  bearerTokenSecret:
+    name: ""
+    key: token
+
+resources: {}
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # limits:
+  #   cpu: 500m
+  #   memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""

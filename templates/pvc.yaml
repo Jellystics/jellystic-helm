@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "jellystics.fullname" . }}-backup
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    {{- include "jellystics.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.backupStorage.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.backupStorage.size }}
+  {{- if .Values.backupStorage.storageClass }}
+  storageClassName: {{ .Values.backupStorage.storageClass }}
+  {{- end }}

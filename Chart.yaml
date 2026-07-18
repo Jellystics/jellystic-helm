@@ -1,0 +1,15 @@
+apiVersion: v2
+name: jellystics
+description: Jellyfin statistics tracker
+type: application
+version: 0.1.0
+appVersion: "v1.0.0"
+keywords:
+  - jellyfin
+  - statistics
+  - media
+home: https://github.com/Jellystics/Jellystics
+sources:
+  - https://github.com/Jellystics/Jellystics
+maintainers:
+  - name: Jellystics

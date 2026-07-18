@@ -1,0 +1,124 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "jellystics.fullname" . }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    {{- with .Values.deploymentAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  labels:
+    {{- include "jellystics.labels" . | nindent 4 }}
+spec:
+  {{- with .Values.deploymentStrategy }}
+  strategy:
+    {{- toYaml . | trim | nindent 4 }}
+  {{- end }}
+  replicas: {{ .Values.replicaCount }}
+  {{- with .Values.revisionHistoryLimit }}
+  revisionHistoryLimit: {{ . }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "jellystics.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "jellystics.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "jellystics.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: jellystics
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ include "jellystics.imageTag" . }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env:
+            - name: TZ
+              value: {{ .Values.jellystics.timezone | quote }}
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "jellystics.secretName" . }}
+                  key: JWT_SECRET
+            {{- if .Values.jellystics.metricsApiKey }}
+            - name: METRICS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "jellystics.secretName" . }}
+                  key: METRICS_API_KEY
+            {{- end }}
+            {{- if .Values.jellystics.disableDashboard }}
+            - name: DISABLE_DASHBOARD
+              value: "true"
+            {{- end }}
+            - name: POSTGRES_USER
+              value: {{ include "jellystics.dbUser" . }}
+            - name: POSTGRES_PASSWORD
+              value: {{ include "jellystics.dbPassword" . }}
+            - name: POSTGRES_IP
+              value: {{ include "jellystics.dbHost" . }}
+            - name: POSTGRES_PORT
+              value: {{ include "jellystics.dbPort" . | quote }}
+            - name: POSTGRES_DB
+              value: {{ include "jellystics.dbName" . }}
+          volumeMounts:
+            - name: backup-data
+              mountPath: /app/data
+          startupProbe:
+            httpGet:
+              path: /auth/isConfigured
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /auth/isConfigured
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /auth/isConfigured
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: backup-data
+          persistentVolumeClaim:
+            claimName: {{ include "jellystics.fullname" . }}-backup
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
