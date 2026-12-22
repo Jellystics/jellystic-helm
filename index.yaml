@@ -3,6 +3,45 @@ entries:
   jellystics:
   - annotations:
       artifacthub.io/changes: |-
+        - kind: changed
+          description: Jellystics v1.8.0 (exports the jellystics_* metrics) and PostgreSQL 18.7
+        - kind: added
+          description: externalDatabase.password, existingSecret and sslmode
+        - kind: added
+          description: Data volumes are kept on uninstall
+        - kind: changed
+          description: Recreate strategy, TCP liveness probe, larger /dev/shm and safer security defaults
+        - kind: fixed
+          description: Database user and name from postgresql.existingSecret
+        - kind: fixed
+          description: METRICS_API_KEY from jellystics.existingSecret
+        - kind: fixed
+          description: ServiceMonitor namespace selector and default bearer token
+    apiVersion: v2
+    appVersion: v1.8.0
+    created: "2026-12-22T00:59:39.983448378Z"
+    description: Jellyfin statistics tracker
+    digest: e4f8ede1a5f2711e3bcbd0975dc7f174ebdaf928a9fea50ca890ef05fea7aca2
+    home: https://github.com/Jellystics/Jellystics
+    icon: https://raw.githubusercontent.com/Jellystics/Jellystics/main/frontend/public/logo.png
+    keywords:
+    - jellyfin
+    - media-server
+    - stats
+    - statistics
+    maintainers:
+    - name: Jellystics
+      url: https://github.com/Jellystics
+    name: jellystics
+    sources:
+    - https://github.com/Jellystics/Jellystics
+    - https://github.com/Jellystics/jellystic-helm
+    type: application
+    urls:
+    - https://github.com/Jellystics/jellystic-helm/releases/download/jellystics-0.2.0/jellystics-0.2.0.tgz
+    version: 0.2.0
+  - annotations:
+      artifacthub.io/changes: |-
         - kind: added
           description: Initial release
     apiVersion: v2
@@ -47,4 +86,4 @@ entries:
     urls:
     - https://github.com/Jellystics/jellystic-helm/releases/download/jellystics-0.1.0/jellystics-0.1.0.tgz
     version: 0.1.0
-generated: "2026-07-18T20:32:52.986956924Z"
+generated: "2026-12-22T00:59:39.983455052Z"
