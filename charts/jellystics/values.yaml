@@ -69,8 +69,18 @@ externalDatabase:
   host: ""
   port: 5432
   username: jellystics
+  # Stored in a Secret created by the chart. Ignored when existingSecret is set.
   password: ""
   database: jellystics
+  # Existing Secret holding the password, instead of `password`.
+  existingSecret: ""
+  # Key of the password in that Secret (CNPG application secrets use "password").
+  existingSecretPasswordKey: POSTGRES_PASSWORD
+  # disable, allow, prefer, require, verify-ca or verify-full. With anything but
+  # "disable" the chart passes the app a DATABASE_URL; the password must then
+  # not contain a single quote or a backslash. verify-ca and verify-full only
+  # trust the public CAs of the image.
+  sslmode: disable
 
 ## Persistent volume for Jellystics backups (/app/data)
 backupStorage:

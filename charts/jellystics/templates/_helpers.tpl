@@ -93,14 +93,44 @@ PostgreSQL username.
 {{- end }}
 
 {{/*
-Name of the secret holding PostgreSQL credentials.
+Name of the secret holding the PostgreSQL password the app connects with.
+With an external database, postgresql.existingSecret is still honoured as a
+last resort: chart 0.1.x read it even when postgresql.enabled was false.
 */}}
 {{- define "jellystics.postgresSecretName" -}}
-{{- if .Values.postgresql.existingSecret -}}
-{{- .Values.postgresql.existingSecret }}
+{{- if .Values.postgresql.enabled -}}
+{{- .Values.postgresql.existingSecret | default (printf "%s-postgresql" (include "jellystics.fullname" .)) }}
+{{- else if .Values.externalDatabase.existingSecret -}}
+{{- .Values.externalDatabase.existingSecret }}
+{{- else if .Values.externalDatabase.password -}}
+{{- printf "%s-external-db" (include "jellystics.fullname" .) }}
 {{- else -}}
-{{- printf "%s-postgresql" (include "jellystics.fullname" .) }}
+{{- required "externalDatabase.password or externalDatabase.existingSecret is required when postgresql.enabled=false" .Values.postgresql.existingSecret }}
 {{- end }}
+{{- end }}
+
+{{/*
+Key of the password inside that secret.
+*/}}
+{{- define "jellystics.postgresPasswordKey" -}}
+{{- if and (not .Values.postgresql.enabled) .Values.externalDatabase.existingSecret -}}
+{{- .Values.externalDatabase.existingSecretPasswordKey | default "POSTGRES_PASSWORD" }}
+{{- else -}}
+POSTGRES_PASSWORD
+{{- end }}
+{{- end }}
+
+{{/*
+DATABASE_URL for an external database that needs TLS. The app otherwise builds
+its own connection string, with sslmode=disable. TimeZone=UTC matches what the
+app sets there. The kubelet expands $(POSTGRES_PASSWORD).
+*/}}
+{{- define "jellystics.databaseUrl" -}}
+{{- $sslmode := .Values.externalDatabase.sslmode -}}
+{{- if not (has $sslmode (list "allow" "prefer" "require" "verify-ca" "verify-full")) -}}
+{{- fail (printf "externalDatabase.sslmode must be one of disable, allow, prefer, require, verify-ca, verify-full (got %q)" $sslmode) -}}
+{{- end -}}
+{{- printf "host=%s port=%s user='%s' password='$(POSTGRES_PASSWORD)' dbname='%s' sslmode=%s TimeZone=UTC" (include "jellystics.dbHost" .) (include "jellystics.dbPort" .) (include "jellystics.dbUser" .) (include "jellystics.dbName" .) $sslmode }}
 {{- end }}
 
 {{/*
