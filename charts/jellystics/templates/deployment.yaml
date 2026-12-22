@@ -58,12 +58,15 @@ spec:
                 secretKeyRef:
                   name: {{ include "jellystics.secretName" . }}
                   key: JWT_SECRET
-            {{- if .Values.jellystics.metricsApiKey }}
+            {{- if or .Values.jellystics.metricsApiKey .Values.jellystics.existingSecret }}
             - name: METRICS_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: {{ include "jellystics.secretName" . }}
                   key: METRICS_API_KEY
+                  {{- if not .Values.jellystics.metricsApiKey }}
+                  optional: true
+                  {{- end }}
             {{- end }}
             {{- if .Values.jellystics.disableDashboard }}
             - name: DISABLE_DASHBOARD
