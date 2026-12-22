@@ -10,10 +10,21 @@ metadata:
   labels:
     {{- include "jellystics.labels" . | nindent 4 }}
 spec:
-  {{- with .Values.deploymentStrategy }}
+  {{- /* The backup volume is ReadWriteOnce and the app runs background jobs:
+         never two pods at once unless the values ask for a rolling update. */}}
+  {{- $strategy := .Values.deploymentStrategy | default dict }}
+  {{- $type := $strategy.type | default (ternary "RollingUpdate" "Recreate" (hasKey $strategy "rollingUpdate")) }}
   strategy:
-    {{- toYaml . | trim | nindent 4 }}
-  {{- end }}
+    type: {{ $type }}
+    {{- if eq $type "Recreate" }}
+    # Explicit null so that an upgrade drops the defaults of RollingUpdate.
+    rollingUpdate: null
+    {{- else }}
+    {{- with $strategy.rollingUpdate }}
+    rollingUpdate:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- end }}
   replicas: {{ .Values.replicaCount }}
   {{- with .Values.revisionHistoryLimit }}
   revisionHistoryLimit: {{ . }}

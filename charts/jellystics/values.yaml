@@ -24,8 +24,9 @@ securityContext: {}
   # runAsUser: 1000
 
 deploymentAnnotations: {}
-deploymentStrategy:
-  type: RollingUpdate
+## Recreate when empty: the backup volume is ReadWriteOnce and two instances
+## would both run the background jobs. Set type: RollingUpdate to override.
+deploymentStrategy: {}
 
 ## Jellystics application config
 jellystics:

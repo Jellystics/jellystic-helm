@@ -44,6 +44,10 @@ metadata:
     {{- include "jellystics.labels" . | nindent 4 }}
 spec:
   replicas: 1
+  # Two servers must never share the data directory.
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "jellystics.name" . }}-postgresql
