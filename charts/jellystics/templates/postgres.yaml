@@ -22,6 +22,10 @@ metadata:
   name: {{ include "jellystics.fullname" . }}-postgresql
   annotations:
     argocd.argoproj.io/sync-wave: "0"
+    {{- if ne (toString .Values.postgresql.storage.keepOnUninstall) "false" }}
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    {{- end }}
   labels:
     {{- include "jellystics.labels" . | nindent 4 }}
 spec:

@@ -63,6 +63,8 @@ postgresql:
   storage:
     size: 10Gi
     storageClass: ""
+    # Keep the database volume on helm uninstall and Argo CD deletion or prune.
+    keepOnUninstall: true
 
 ## External database — used when postgresql.enabled=false.
 ## Point to an existing PostgreSQL instance (managed cloud, CNPG, etc.)
@@ -88,6 +90,8 @@ backupStorage:
   size: 2Gi
   storageClass: ""
   accessMode: ReadWriteOnce
+  # Keep the backup volume on helm uninstall and Argo CD deletion or prune.
+  keepOnUninstall: true
 
 service:
   type: ClusterIP
