@@ -136,8 +136,10 @@ serviceMonitor:
   # Must match the label selector of your Prometheus instance.
   labels: {}
     # release: kube-prometheus-stack
-  # Bearer token secret for /metrics authentication.
-  # The Secret must contain a key named "token".
+  # Bearer token secret for /metrics authentication (/metrics always requires
+  # one). It must live in the namespace of the ServiceMonitor. When name is
+  # empty, jellystics.metricsApiKey is set and the ServiceMonitor is in the
+  # release namespace, the app's own Secret is used.
   bearerTokenSecret:
     name: ""
     key: token

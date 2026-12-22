@@ -1,9 +1,11 @@
 {{- if .Values.serviceMonitor.enabled }}
+{{- $namespace := .Values.serviceMonitor.namespace | default .Release.Namespace }}
+{{- $token := .Values.serviceMonitor.bearerTokenSecret }}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "jellystics.fullname" . }}
-  namespace: {{ .Values.serviceMonitor.namespace | default .Release.Namespace }}
+  namespace: {{ $namespace }}
   annotations:
     argocd.argoproj.io/sync-wave: "2"
   labels:
@@ -12,6 +14,9 @@ metadata:
     {{- toYaml . | nindent 4 }}
     {{- end }}
 spec:
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace }}
   selector:
     matchLabels:
       {{- include "jellystics.selectorLabels" . | nindent 6 }}
@@ -19,10 +24,15 @@ spec:
     - port: http
       path: /metrics
       interval: {{ .Values.serviceMonitor.interval }}
-      {{- if .Values.serviceMonitor.bearerTokenSecret.name }}
+      {{- if $token.name }}
       authorization:
         credentials:
-          name: {{ .Values.serviceMonitor.bearerTokenSecret.name }}
-          key: {{ .Values.serviceMonitor.bearerTokenSecret.key }}
+          name: {{ $token.name }}
+          key: {{ $token.key }}
+      {{- else if and .Values.jellystics.metricsApiKey (eq $namespace .Release.Namespace) }}
+      authorization:
+        credentials:
+          name: {{ include "jellystics.secretName" . }}
+          key: METRICS_API_KEY
       {{- end }}
 {{- end }}
