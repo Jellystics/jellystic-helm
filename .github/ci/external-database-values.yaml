@@ -1,0 +1,8 @@
+jellystics:
+  jwtSecret: ci-jwt-secret
+postgresql:
+  enabled: false
+externalDatabase:
+  host: db.example.com
+  password: ci-password
+  sslmode: require

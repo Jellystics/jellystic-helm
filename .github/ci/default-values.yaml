@@ -1,0 +1,4 @@
+jellystics:
+  jwtSecret: ci-jwt-secret
+postgresql:
+  password: ci-password

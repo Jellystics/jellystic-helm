@@ -1,0 +1,32 @@
+jellystics:
+  jwtSecret: ci-jwt-secret
+  metricsApiKey: ci-metrics-key
+  disableDashboard: true
+postgresql:
+  password: ci-password
+  shmSize: ""
+  storage:
+    storageClass: standard
+    keepOnUninstall: false
+backupStorage:
+  storageClass: standard
+  keepOnUninstall: false
+deploymentStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 0
+ingress:
+  enabled: true
+  className: nginx
+  tls:
+    - secretName: jellystics-tls
+      hosts:
+        - jellystics.example.com
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: gateway
+  hostnames:
+    - jellystics.example.com
+serviceMonitor:
+  enabled: true
