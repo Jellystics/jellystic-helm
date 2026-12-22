@@ -70,18 +70,32 @@ spec:
               value: "true"
             {{- end }}
             - name: POSTGRES_USER
-              value: {{ include "jellystics.dbUser" . }}
+              {{- if and .Values.postgresql.enabled .Values.postgresql.existingSecret }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgresql.existingSecret }}
+                  key: POSTGRES_USER
+              {{- else }}
+              value: {{ include "jellystics.dbUser" . | quote }}
+              {{- end }}
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ include "jellystics.postgresSecretName" . }}
                   key: {{ include "jellystics.postgresPasswordKey" . }}
             - name: POSTGRES_IP
-              value: {{ include "jellystics.dbHost" . }}
+              value: {{ include "jellystics.dbHost" . | quote }}
             - name: POSTGRES_PORT
               value: {{ include "jellystics.dbPort" . | quote }}
             - name: POSTGRES_DB
-              value: {{ include "jellystics.dbName" . }}
+              {{- if and .Values.postgresql.enabled .Values.postgresql.existingSecret }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgresql.existingSecret }}
+                  key: POSTGRES_DB
+              {{- else }}
+              value: {{ include "jellystics.dbName" . | quote }}
+              {{- end }}
             {{- if and (not .Values.postgresql.enabled) (ne (.Values.externalDatabase.sslmode | default "disable") "disable") }}
             - name: DATABASE_URL
               value: {{ include "jellystics.databaseUrl" . | quote }}
