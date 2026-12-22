@@ -62,8 +62,16 @@ spec:
         app.kubernetes.io/name: {{ include "jellystics.name" . }}-postgresql
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
+      {{- with .Values.postgresql.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: postgresql
+          {{- with .Values.postgresql.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           image: {{ .Values.postgresql.image }}
           imagePullPolicy: IfNotPresent
           ports:
@@ -76,6 +84,10 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql
+            {{- if .Values.postgresql.shmSize }}
+            - name: shm
+              mountPath: /dev/shm
+            {{- end }}
           readinessProbe:
             exec:
               command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]
@@ -90,6 +102,12 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: {{ include "jellystics.fullname" . }}-postgresql
+        {{- with .Values.postgresql.shmSize }}
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: {{ . }}
+        {{- end }}
 ---
 apiVersion: v1
 kind: Service

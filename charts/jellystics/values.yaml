@@ -16,10 +16,14 @@ imagePullSecrets: []
 
 podAnnotations: {}
 podLabels: {}
-podSecurityContext: {}
+## These defaults also work with images that start as root.
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
   # fsGroup: 2000
 
-securityContext: {}
+securityContext:
+  allowPrivilegeEscalation: false
   # runAsNonRoot: true
   # runAsUser: 1000
 
@@ -59,6 +63,16 @@ postgresql:
   # Use an existing Secret instead of creating one.
   # Must contain keys: POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
   existingSecret: ""
+
+  # Size limit of the in-memory /dev/shm (the container default is 64Mi, the
+  # compose file of the app uses 1gb). Empty to keep the container default.
+  shmSize: 1Gi
+
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
 
   storage:
     size: 10Gi
