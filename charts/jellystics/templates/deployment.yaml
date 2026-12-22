@@ -117,16 +117,16 @@ spec:
           volumeMounts:
             - name: backup-data
               mountPath: /app/data
+          # Startup and liveness only check the port: a database outage must not
+          # restart the app. Readiness needs the database.
           startupProbe:
-            httpGet:
-              path: /auth/isConfigured
+            tcpSocket:
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
             failureThreshold: 30
           livenessProbe:
-            httpGet:
-              path: /auth/isConfigured
+            tcpSocket:
               port: http
             periodSeconds: 30
             timeoutSeconds: 5
