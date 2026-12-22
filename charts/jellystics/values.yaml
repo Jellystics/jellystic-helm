@@ -52,11 +52,11 @@ jellystics:
   # The Secret must contain: JWT_SECRET (required), METRICS_API_KEY (optional).
   existingSecret: ""
 
-## PostgreSQL — official postgres:18.1 image, deployed in the same namespace.
+## PostgreSQL — official postgres image, deployed in the same namespace.
 ## Set enabled=false to use an external database instead.
 postgresql:
   enabled: true
-  image: postgres:18.1
+  image: postgres:18.7
   username: jellystics
   password: ""    # Required when postgresql.enabled=true
   database: jellystics

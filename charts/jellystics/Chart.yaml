@@ -2,10 +2,10 @@ apiVersion: v2
 type: application
 name: jellystics
 description: Jellyfin statistics tracker
-version: 0.1.1
-appVersion: "v1.0.0"
+version: 0.2.0
+appVersion: "v1.8.0"
 home: https://github.com/Jellystics/Jellystics
-icon: https://raw.githubusercontent.com/Jellystics/Jellystics/main/frontend/public/logo.svg
+icon: https://raw.githubusercontent.com/Jellystics/Jellystics/main/frontend/public/logo.png
 keywords:
   - jellyfin
   - media-server
@@ -19,5 +19,17 @@ maintainers:
     url: https://github.com/Jellystics
 annotations:
   artifacthub.io/changes: |-
+    - kind: changed
+      description: Jellystics v1.8.0 (exports the jellystics_* metrics) and PostgreSQL 18.7
     - kind: added
-      description: Initial release
+      description: externalDatabase.password, existingSecret and sslmode
+    - kind: added
+      description: Data volumes are kept on uninstall
+    - kind: changed
+      description: Recreate strategy, TCP liveness probe, larger /dev/shm and safer security defaults
+    - kind: fixed
+      description: Database user and name from postgresql.existingSecret
+    - kind: fixed
+      description: METRICS_API_KEY from jellystics.existingSecret
+    - kind: fixed
+      description: ServiceMonitor namespace selector and default bearer token
